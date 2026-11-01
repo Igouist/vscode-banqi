@@ -124,4 +124,4 @@ test/core.test.js     規則引擎單元測試（node:test）
 
 ## 授權
 
-MIT
+[MIT](LICENSE)
