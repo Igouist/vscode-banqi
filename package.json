@@ -1,0 +1,60 @@
+{
+  "name": "vscode-banqi",
+  "displayName": "Banqi (Terminal Style)",
+  "description": "Play Chinese dark chess (暗棋) in the bottom panel, styled like terminal output.",
+  "version": "0.1.0",
+  "publisher": "igou",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "banqi",
+    "暗棋",
+    "chess",
+    "game"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "banqiPanel",
+          "title": "Task Log",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "banqiPanel": [
+        {
+          "type": "webview",
+          "id": "banqi.board",
+          "name": "dev"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "banqi.open",
+        "title": "Banqi: Open Board"
+      },
+      {
+        "command": "banqi.newGame",
+        "title": "Banqi: New Game"
+      },
+      {
+        "command": "banqi.toggleHide",
+        "title": "Banqi: Toggle Fake Terminal Screen"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "package": "npx --yes @vscode/vsce package --allow-missing-repository"
+  }
+}

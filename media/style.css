@@ -1,0 +1,186 @@
+:root {
+  --bg: var(--vscode-terminal-background, var(--vscode-panel-background, #1e1e1e));
+  --fg: var(--vscode-terminal-foreground, var(--vscode-foreground, #cccccc));
+  --dim: var(--vscode-terminal-ansiBrightBlack, #767676);
+  --red: var(--vscode-terminal-ansiRed, #cd3131);
+  --black: var(--vscode-terminal-ansiBrightWhite, #e5e5e5);
+  --green: var(--vscode-terminal-ansiGreen, #0dbc79);
+  --yellow: var(--vscode-terminal-ansiYellow, #e5e510);
+  --cyan: var(--vscode-terminal-ansiCyan, #11a8cd);
+  --sel-bg: var(--vscode-terminal-selectionBackground, rgba(255, 255, 255, 0.25));
+  --cursor: var(--vscode-terminalCursor-foreground, var(--fg));
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  font-family: var(--term-font, var(--vscode-editor-font-family, Consolas, 'Courier New', monospace));
+  font-size: var(--term-size, var(--vscode-editor-font-size, 13px));
+  line-height: 1.35;
+  padding: 4px 20px 4px 20px;
+  box-sizing: border-box;
+  overflow: hidden;
+  user-select: none;
+}
+
+#app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.line {
+  white-space: pre;
+  min-height: 1.35em;
+}
+
+.main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 4ch;
+}
+
+.left {
+  flex: none;
+}
+
+.log {
+  flex: 1;
+  min-width: 20ch;
+  overflow-y: auto;
+  border-left: 1px solid var(--dim);
+  padding-left: 2ch;
+  opacity: 0.9;
+}
+
+.row {
+  display: flex;
+  white-space: pre;
+}
+
+.lbl {
+  width: 3ch;
+  color: var(--dim);
+}
+
+.cell {
+  display: inline-block;
+  width: 5ch;
+  text-align: center;
+}
+
+.head .cell {
+  color: var(--dim);
+}
+
+.sq.clickable {
+  cursor: pointer;
+}
+.sq.clickable:hover {
+  text-decoration: underline;
+}
+
+.hidden,
+.empty,
+.dim {
+  color: var(--dim);
+}
+
+.red {
+  color: var(--red);
+}
+.black {
+  color: var(--black);
+}
+
+.last {
+  background: rgba(127, 127, 127, 0.15);
+}
+
+.sel {
+  background: var(--sel-bg);
+  outline: 1px dashed var(--fg);
+}
+
+.target {
+  color: var(--green);
+}
+
+.capture {
+  color: var(--bg);
+  background: var(--yellow);
+}
+
+.ok {
+  color: var(--green);
+}
+.err {
+  color: var(--red);
+}
+.warn {
+  color: var(--yellow);
+}
+.cap {
+  color: var(--yellow);
+}
+.who {
+  color: var(--cyan);
+}
+
+.status {
+  margin-top: 0.4em;
+}
+
+.cmds {
+  color: var(--dim);
+}
+.cmd {
+  cursor: pointer;
+}
+.cmd:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+.spin::after {
+  content: '|';
+  animation: spin 0.8s steps(4) infinite;
+}
+@keyframes spin {
+  0% { content: '|'; }
+  25% { content: '/'; }
+  50% { content: '-'; }
+  75% { content: '\\'; }
+}
+
+.cursor {
+  display: inline-block;
+  width: 1ch;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: var(--cursor);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* narrow panels (e.g. moved to the side bar): stack the log under the board */
+@media (max-width: 640px) {
+  .main {
+    flex-direction: column;
+    gap: 0.5em;
+  }
+  .log {
+    border-left: none;
+    border-top: 1px solid var(--dim);
+    padding-left: 0;
+  }
+}
