@@ -229,12 +229,12 @@
     const caps = ['r', 'b']
       .map((c) => {
         const list = game.captured[c].map((t) => glyph({ type: t, color: c })).join(' ');
-        return `<span class="${c === 'r' ? 'red' : 'black'}">${colorLabel(c)}-</span>[${list}]`;
+        return `<span class="${c === 'r' ? 'red' : 'black'}">${colorLabel(c)}</span>:[${list}]`;
       })
       .join('  ');
     return (
       `<div class="line">&gt; ${line}</div>` +
-      `<div class="line dim">  move ${game.moveNo} | idle ${game.noProgress}/${B.NO_PROGRESS_LIMIT} | lost ${caps}</div>` +
+      `<div class="line dim">  move ${game.moveNo} | idle ${game.noProgress}/${B.NO_PROGRESS_LIMIT} | captured ${caps}</div>` +
       `<div class="line cmds">` +
       `<span class="cmd" data-cmd="new">[new]</span> ` +
       `<span class="cmd" data-cmd="mode">[mode:${cpu ? 'cpu' : '2p'}]</span> ` +

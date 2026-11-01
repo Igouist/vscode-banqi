@@ -2,5 +2,6 @@
 .gitignore
 .gitattributes
 .vscode/**
+.claude/**
 test/**
 **/*.vsix
