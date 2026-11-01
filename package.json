@@ -55,6 +55,6 @@
   },
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
-    "package": "npx --yes @vscode/vsce package --allow-missing-repository"
+    "package": "npx --yes @vscode/vsce package --allow-missing-repository --no-rewrite-relative-links"
   }
 }
