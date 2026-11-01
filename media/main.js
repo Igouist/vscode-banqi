@@ -30,13 +30,30 @@
     return settings.mode === 'cpu' && game.winner === null && game.turn !== humanSeat;
   }
 
+  const END_REASON = {
+    'captured-all': '吃光對方棋子',
+    'no-moves': '對方無棋可走',
+    'no-progress': `連續 ${B.NO_PROGRESS_LIMIT} 步未翻棋或吃子`,
+  };
+
   function seatLabel(seat) {
-    if (settings.mode === 'cpu') return seat === humanSeat ? 'you' : 'cpu';
-    return seat === 0 ? 'p1' : 'p2';
+    if (settings.mode === 'cpu') return seat === humanSeat ? '你' : '電腦';
+    return seat === 0 ? '玩家一' : '玩家二';
   }
 
   function colorLabel(c) {
-    return c === 'r' ? 'red' : 'black';
+    return c === 'r' ? '紅方' : '黑方';
+  }
+
+  /** Terminal display width: CJK / full-width characters take two columns. */
+  function textWidth(s) {
+    let w = 0;
+    for (const ch of s) w += /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/.test(ch) ? 2 : 1;
+    return w;
+  }
+
+  function padWidth(s, width) {
+    return s + ' '.repeat(Math.max(0, width - textWidth(s)));
   }
 
   // ---------------------------------------------------------------- game flow
@@ -47,7 +64,7 @@
     humanSeat = settings.mode === 'cpu' && settings.first === 'cpu' ? 1 : 0;
     selected = null;
     log = [];
-    addLog('info', 'new game: ' + (settings.mode === 'cpu' ? 'vs cpu, ' + seatLabel(0) + ' first' : 'local 2p'));
+    addLog('info', '新局：' + (settings.mode === 'cpu' ? `對電腦，${seatLabel(0)}先手` : '雙人對戰，玩家一先手'));
     afterAction();
   }
 
@@ -56,14 +73,19 @@
     selected = null;
     describe(game.last);
     if (game.winner !== null) {
-      if (game.winner === 'draw') addLog('warn', 'draw: ' + game.endReason);
-      else addLog(winnerIsGood() ? 'ok' : 'err', seatLabel(game.winner) + ' wins: ' + game.endReason);
+      if (game.winner === 'draw') addLog('warn', `和局（${END_REASON[game.endReason]}）`);
+      else addLog(winnerIsGood() ? 'ok' : 'err', `${winText()}（${END_REASON[game.endReason]}）`);
     }
     afterAction();
   }
 
   function winnerIsGood() {
     return settings.mode !== 'cpu' || game.winner === humanSeat;
+  }
+
+  function winText() {
+    if (settings.mode === 'cpu') return game.winner === humanSeat ? '你贏了' : '電腦獲勝';
+    return seatLabel(game.winner) + '獲勝';
   }
 
   function afterAction() {
@@ -82,13 +104,13 @@
     const who = seatLabel(last.player);
     const name = glyph(last.piece);
     if (last.kind === 'flip') {
-      let msg = `flip  ${B.squareName(last.at)}  -> ${name}`;
-      if (game.moveNo === 1) msg += `   (${who} = ${colorLabel(last.piece.color)})`;
+      let msg = `翻 ${B.squareName(last.at)} 得 ${name}`;
+      if (game.moveNo === 1) msg += `　（${who}執${colorLabel(last.piece.color)}）`;
       addLog('dim', msg, who);
     } else if (last.captured) {
-      addLog('cap', `${name} ${B.squareName(last.from)} x ${B.squareName(last.to)}  takes ${glyph(last.captured)}`, who);
+      addLog('cap', `${name} ${B.squareName(last.from)} 吃 ${B.squareName(last.to)} ${glyph(last.captured)}`, who);
     } else {
-      addLog('dim', `${name} ${B.squareName(last.from)} - ${B.squareName(last.to)}`, who);
+      addLog('dim', `${name} ${B.squareName(last.from)} → ${B.squareName(last.to)}`, who);
     }
   }
 
@@ -216,31 +238,31 @@
     const cpu = settings.mode === 'cpu';
     let line;
     if (game.winner === 'draw') {
-      line = `<span class="warn">process exited (draw: ${esc(game.endReason)})</span>`;
+      line = `<span class="warn">和局（${END_REASON[game.endReason]}），程序結束</span>`;
     } else if (game.winner !== null) {
       const good = winnerIsGood();
-      line = `<span class="${good ? 'ok' : 'err'}">${seatLabel(game.winner)} wins (${esc(game.endReason)}) - process exited with code ${good ? 0 : 1}</span>`;
+      line = `<span class="${good ? 'ok' : 'err'}">${winText()}（${END_REASON[game.endReason]}），程序結束，代碼 ${good ? 0 : 1}</span>`;
     } else {
       const c = game.colors[game.turn];
       const who = seatLabel(game.turn);
-      const side = c ? `<span class="${c === 'r' ? 'red' : 'black'}">${colorLabel(c)}</span>` : 'color tbd';
-      line = isCpuTurn() ? `cpu (${side}) is working<span class="spin"></span>` : `waiting for ${who} (${side})`;
+      const side = c ? `<span class="${c === 'r' ? 'red' : 'black'}">${colorLabel(c)}</span>` : '顏色未定';
+      line = isCpuTurn() ? `電腦（${side}）思考中 <span class="spin"></span>` : `輪到${who}（${side}）`;
     }
     const caps = ['r', 'b']
       .map((c) => {
         const list = game.captured[c].map((t) => glyph({ type: t, color: c })).join(' ');
-        return `<span class="${c === 'r' ? 'red' : 'black'}">${colorLabel(c)}</span>:[${list}]`;
+        return `<span class="${c === 'r' ? 'red' : 'black'}">${colorLabel(c)}</span>[${list}]`;
       })
-      .join('  ');
+      .join(' ');
     return (
       `<div class="line">&gt; ${line}</div>` +
-      `<div class="line dim">  move ${game.moveNo} | idle ${game.noProgress}/${B.NO_PROGRESS_LIMIT} | captured ${caps}</div>` +
+      `<div class="line dim">  第 ${game.moveNo} 手 | 無進展 ${game.noProgress}/${B.NO_PROGRESS_LIMIT} | 被吃 ${caps}</div>` +
       `<div class="line cmds">` +
-      `<span class="cmd" data-cmd="new">[new]</span> ` +
-      `<span class="cmd" data-cmd="mode">[mode:${cpu ? 'cpu' : '2p'}]</span> ` +
-      (cpu ? `<span class="cmd" data-cmd="first">[first:${settings.first === 'human' ? 'you' : 'cpu'}]</span> ` : '') +
-      `<span class="cmd" data-cmd="glyph">[glyph:${settings.glyph === 'han' ? '漢' : 'abc'}]</span> ` +
-      `<span class="cmd" data-cmd="hide">[hide:esc]</span>` +
+      `<span class="cmd" data-cmd="new">[新局]</span> ` +
+      `<span class="cmd" data-cmd="mode">[模式:${cpu ? '對電腦' : '雙人'}]</span> ` +
+      (cpu ? `<span class="cmd" data-cmd="first">[先手:${settings.first === 'human' ? '你' : '電腦'}]</span> ` : '') +
+      `<span class="cmd" data-cmd="glyph">[棋子:${settings.glyph === 'han' ? '中文' : '字母'}]</span> ` +
+      `<span class="cmd" data-cmd="hide">[隱藏:esc]</span>` +
       `</div>`
     );
   }
@@ -250,7 +272,7 @@
       .map(
         (l) =>
           `<div class="line ${l.level}"><span class="dim">${l.ts}</span> ` +
-          (l.who ? `<span class="who">[${esc(l.who.padEnd(3))}]</span> ` : `<span class="who">[sys]</span> `) +
+          `<span class="who">[${esc(padWidth(l.who || '系統', 6))}]</span> ` +
           `${esc(l.text)}</div>`
       )
       .join('');

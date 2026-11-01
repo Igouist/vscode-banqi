@@ -6,10 +6,10 @@
 
 ```bash
 npm run package
-code --install-extension vscode-banqi-0.1.0.vsix
+code --install-extension vscode-banqi-0.1.1.vsix
 ```
 
-安裝後，下方面板會多一個叫 **Task Log** 的分頁；或從命令選擇區執行 `Banqi: Open Board`。
+安裝後，下方面板會多一個叫 **工作日誌** 的分頁；或從命令選擇區執行 `暗棋：開啟棋盤`。
 
 開發時也可以直接在 VSCode 開啟這個資料夾，按 `F5` 啟動 Extension Development Host。
 
@@ -19,11 +19,11 @@ code --install-extension vscode-banqi-0.1.0.vsix
 - 點自己的明子：選取，可走的位置會顯示綠色 `*`，可吃的子會反白成黃色。
 - 再點目的地：移動或吃子。點其他地方取消選取。
 - 底部指令列：
-  - `[new]` 重新開局
-  - `[mode:cpu|2p]` 對電腦／本機雙人（切換時會重開）
-  - `[first:you|cpu]` 誰先手（對電腦模式）
-  - `[glyph:漢|abc]` 棋子用中文或英文字母（紅大寫、黑小寫：K 帥、A 仕、E 相、R 俥、H 傌、C 炮、P 兵）
-  - `[hide:esc]` 切到假的 build 輸出畫面；按 `Esc` 或雙擊畫面回來
+  - `[新局]` 重新開局
+  - `[模式:對電腦|雙人]` 對電腦／本機雙人（切換時會重開）
+  - `[先手:你|電腦]` 誰先手（對電腦模式）
+  - `[棋子:中文|字母]` 棋子用中文或英文字母（紅大寫、黑小寫：K 帥、A 仕、E 相、R 俥、H 傌、C 炮、P 兵）
+  - `[隱藏:esc]` 切到假的 build 輸出畫面；按 `Esc` 或雙擊畫面回來
 
 ## 規則（台灣常見暗棋）
 
@@ -36,7 +36,7 @@ code --install-extension vscode-banqi-0.1.0.vsix
 
 ## 偽裝
 
-- 面板標題是「Task Log」，字型與顏色取自終端機設定（`terminal.integrated.fontFamily`、終端機配色）。
+- 面板標題是「工作日誌」，字型與顏色取自終端機設定（`terminal.integrated.fontFamily`、終端機配色）。
 - 想改面板名稱，修改 `package.json` 裡 `viewsContainers.panel[0].title`。
 
 ## 測試

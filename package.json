@@ -1,8 +1,8 @@
 {
   "name": "vscode-banqi",
-  "displayName": "Banqi (Terminal Style)",
-  "description": "Play Chinese dark chess (暗棋) in the bottom panel, styled like terminal output.",
-  "version": "0.1.0",
+  "displayName": "暗棋（終端機風格）",
+  "description": "在下方面板下暗棋，畫面偽裝成終端機輸出。",
+  "version": "0.1.1",
   "publisher": "igou",
   "license": "MIT",
   "engines": {
@@ -24,7 +24,7 @@
       "panel": [
         {
           "id": "banqiPanel",
-          "title": "Task Log",
+          "title": "工作日誌",
           "icon": "media/icon.svg"
         }
       ]
@@ -41,15 +41,15 @@
     "commands": [
       {
         "command": "banqi.open",
-        "title": "Banqi: Open Board"
+        "title": "暗棋：開啟棋盤"
       },
       {
         "command": "banqi.newGame",
-        "title": "Banqi: New Game"
+        "title": "暗棋：新局"
       },
       {
         "command": "banqi.toggleHide",
-        "title": "Banqi: Toggle Fake Terminal Screen"
+        "title": "暗棋：切換偽裝畫面"
       }
     ]
   },

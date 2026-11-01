@@ -109,7 +109,7 @@ test('side with no legal moves loses', () => {
   const s = stateWith({ 0: P('P', 'b'), 1: P('A', 'r'), 8: P('A', 'r'), 31: P('R', 'r') }, { turn: 0 });
   const s2 = B.apply(s, { kind: 'move', from: 31, to: 30 });
   assert.equal(s2.winner, 0);
-  assert.equal(s2.endReason, 'no legal moves');
+  assert.equal(s2.endReason, 'no-moves');
 });
 
 test('50 non-progress moves is a draw', () => {

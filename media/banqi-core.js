@@ -192,13 +192,13 @@
     const nextColor = s.colors[next];
     if (nextColor && s.captured[nextColor].length === 16) {
       s.winner = 1 - next;
-      s.endReason = 'all pieces captured';
+      s.endReason = 'captured-all';
     } else if (legalActions(s, next).length === 0) {
       s.winner = 1 - next;
-      s.endReason = 'no legal moves';
+      s.endReason = 'no-moves';
     } else if (s.noProgress >= NO_PROGRESS_LIMIT) {
       s.winner = 'draw';
-      s.endReason = NO_PROGRESS_LIMIT + ' moves without flip or capture';
+      s.endReason = 'no-progress';
     }
   }
 
