@@ -1,127 +1,158 @@
-# 暗棋（終端機風格）· vscode-banqi
+# Banqi (Chinese Dark Chess) for VSCode · Terminal Style
 
-在 VSCode 下方面板（就是終端機那一格）下暗棋。畫面長得跟一般的終端機輸出一樣，路過的人只會以為你在跑 `npm run dev`。
+**English** | [正體中文](README.zh-TW.md)
 
-![在 VSCode 下方面板下暗棋的畫面](docs/screenshot.png)
+Play **Banqi** (暗棋, also known as **Chinese Dark Chess** or Half Chess) in the VSCode bottom panel, right next to your terminal. It looks exactly like ordinary terminal output, so anyone walking past will think you're just running `npm run dev`.
 
-## 特色
+![Playing Banqi in the VSCode bottom panel](docs/screenshot.png)
 
-- **放在下方面板**：和「終端機」「輸出」同一排，不佔編輯區。
-- **看起來就是終端機**：字型、字級、配色都沿用你自己的終端機設定，開頭還有一行假的 shell 提示字元。
-- **全部用滑鼠下**：點暗子翻棋，點自己的棋子再點目的地就移動或吃子。
-- **對電腦或雙人**：可以對電腦下，也可以兩個人在同一台電腦輪流下。
-- **一鍵偽裝**：按 `Esc` 切到假的 `npm run build` 輸出畫面，雙擊或再按一次 `Esc` 回到棋局。
-- **正體中文介面**：紅方「帥仕相俥傌炮兵」，黑方「將士象車馬包卒」；也可以改用英文字母顯示棋子，更不顯眼。
-- **切走也不會中斷**：切到別的面板分頁再回來，棋局都還在。
+## What is Banqi?
 
-## 安裝
+Banqi is a Chinese / Taiwanese game played with xiangqi (Chinese chess) pieces on half a board. All 32 pieces start face down in random positions, and players take turns either flipping a piece or moving one of their own revealed pieces. It's quick, full of luck and bluffing, and very popular in Taiwan.
 
-### 從 Release 安裝
+## Features
 
-1. 到本專案的 Releases 頁面下載最新的 `vscode-banqi-x.y.z.vsix`。
-2. 在 VSCode 開啟命令選擇區（`Ctrl+Shift+P`），執行 **Extensions: Install from VSIX...**，選剛剛下載的檔案。
+- **Lives in the bottom panel**: sits in the same row as Terminal and Output, never takes space from your editor.
+- **Looks like a terminal**: uses your own terminal font, font size and color theme, with a fake shell prompt at the top.
+- **Mouse only**: click a face-down piece to flip it; click your piece, then a destination, to move or capture.
+- **Vs CPU or local 2-player**: play against the computer, or take turns with a friend on the same machine.
+- **Boss key**: press `Esc` to switch to a fake `npm run build` output screen. Double-click or press `Esc` again to come back.
+- **Traditional Chinese UI**: red pieces 帥仕相俥傌炮兵, black pieces 將士象車馬包卒. You can also switch pieces to Latin letters for an even lower profile.
+- **Keeps your game**: switch to another panel tab and come back, and the game is still there.
 
-或用命令列：
+> The in-game interface is in Traditional Chinese. The tables below translate every label you'll see.
+
+## Install
+
+### From a release
+
+1. Download the latest `vscode-banqi-x.y.z.vsix` from this repository's Releases page.
+2. In VSCode, open the Command Palette (`Ctrl+Shift+P`), run **Extensions: Install from VSIX...**, and pick the file.
+
+Or from the command line:
 
 ```bash
 code --install-extension vscode-banqi-0.1.1.vsix
 ```
 
-### 從原始碼打包
+### From source
 
-需要 Node.js 20 以上。
+Requires Node.js 20 or later.
 
 ```bash
-git clone <本專案網址>
+git clone <this repository's URL>
 cd vscode-banqi
 npm run package
 code --install-extension vscode-banqi-0.1.1.vsix
 ```
 
-`npm run package` 會用 `npx` 下載 [`@vscode/vsce`](https://github.com/microsoft/vscode-vsce) 打包，不需要先 `npm install`。
+`npm run package` fetches [`@vscode/vsce`](https://github.com/microsoft/vscode-vsce) through `npx`, so there's no need to run `npm install` first.
 
-## 開始下棋
+## Playing
 
-裝好後，下方面板會多一個 **工作日誌** 分頁，點進去就能開始。也可以在命令選擇區執行：
+After installing, a new tab named **工作日誌** ("work log") appears in the bottom panel. Click it to start. You can also use the Command Palette:
 
-| 指令 | 作用 |
+| Command | What it does |
 | --- | --- |
-| `暗棋：開啟棋盤` | 打開並切換到棋盤 |
-| `暗棋：新局` | 重新開一局 |
-| `暗棋：切換偽裝畫面` | 切換假的 build 輸出畫面 |
+| `暗棋：開啟棋盤` | Open and focus the board |
+| `暗棋：新局` | Start a new game |
+| `暗棋：切換偽裝畫面` | Toggle the fake build-output screen |
 
-### 操作
+### Controls
 
-- 點暗子 `░░`：翻棋。整局第一個被翻開的棋子決定翻的人執紅還是執黑。
-- 點自己的明子：選取。可以走的空格會出現綠色 `*`，可以吃的子會變成黃底。
-- 再點目的地：移動或吃子。點別的地方取消選取。
-- 選取棋子時點暗子只會取消選取，不會翻棋，避免誤翻。
+- Click a face-down piece `░░` to flip it. The very first piece flipped in a game decides whether the player who flipped it plays red or black.
+- Click one of your revealed pieces to select it. Empty squares you can move to show a green `*`; enemy pieces you can capture get a yellow background.
+- Click a destination to move or capture. Click anywhere else to cancel.
+- While a piece is selected, clicking a face-down piece only cancels the selection; it won't flip, so you can't flip by accident.
 
-### 底部指令列
+### Command bar
 
-| 按鈕 | 作用 |
+| Button | Meaning |
 | --- | --- |
-| `[新局]` | 重新開局 |
-| `[模式:對電腦]` / `[模式:雙人]` | 切換對電腦或雙人對戰（會重新開局） |
-| `[先手:你]` / `[先手:電腦]` | 對電腦時誰先下（會重新開局） |
-| `[棋子:中文]` / `[棋子:字母]` | 棋子用中文或英文字母顯示 |
-| `[隱藏:esc]` | 切到偽裝畫面 |
+| `[新局]` | New game |
+| `[模式:對電腦]` / `[模式:雙人]` | Mode: vs CPU / local 2-player (starts a new game) |
+| `[先手:你]` / `[先手:電腦]` | Who moves first vs the CPU: you / CPU (starts a new game) |
+| `[棋子:中文]` / `[棋子:字母]` | Piece labels: Chinese characters / letters |
+| `[隱藏:esc]` | Hide behind the fake screen |
 
-字母模式下，紅方用大寫、黑方用小寫：
+### Status line and move log
 
-| 字母 | K | A | E | R | H | C | P |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 紅方 | 帥 | 仕 | 相 | 俥 | 傌 | 炮 | 兵 |
-| 黑方 | 將 | 士 | 象 | 車 | 馬 | 包 | 卒 |
+| Text | Meaning |
+| --- | --- |
+| `輪到你（紅方）` | Your turn (red) |
+| `電腦（黑方）思考中` | CPU (black) is thinking |
+| `第 N 手` | Move number |
+| `無進展 N/50` | Moves since the last flip or capture (50 is a draw) |
+| `被吃 紅方[…] 黑方[…]` | Captured pieces of each side |
+| `翻 c2 得 炮` | Flipped c2, revealing a cannon |
+| `俥 c4 吃 b4 包` | Chariot on c4 captures the cannon on b4 |
+| `卒 b2 → b3` | Soldier moves from b2 to b3 |
+| `你` / `電腦` / `系統` | You / CPU / system |
+| `你贏了` / `電腦獲勝` / `和局` | You win / CPU wins / Draw |
 
-棋盤座標是欄 `a`–`h`、列 `1`–`4`，右邊的對局紀錄用這組座標記錄每一步。
+### Pieces
 
-## 規則
+In letter mode, red pieces are uppercase and black pieces are lowercase:
 
-採用台灣常見的暗棋規則：
+| Letter | Piece | Red | Black | Rank |
+| --- | --- | --- | --- | --- |
+| K | General (King) | 帥 | 將 | 7 (highest) |
+| A | Advisor | 仕 | 士 | 6 |
+| E | Elephant | 相 | 象 | 5 |
+| R | Chariot (Rook) | 俥 | 車 | 4 |
+| H | Horse | 傌 | 馬 | 3 |
+| C | Cannon | 炮 | 包 | 2 |
+| P | Soldier (Pawn) | 兵 | 卒 | 1 (lowest) |
 
-- 4×8 棋盤，雙方各 16 子，一開始全部蓋著、隨機擺放。
-- 每回合可以**翻開一枚暗子**，或**走一步自己的明子**。
-- 每子只能上下左右走一格。
-- 吃子看大小：帥（將）> 仕（士）> 相（象）> 俥（車）> 傌（馬）> 炮（包）> 兵（卒），大可以吃小，同級可以互吃。
-- 例外：**兵（卒）可以吃帥（將）**，**帥（將）不能吃兵（卒）**。
-- **炮（包）**平常也只走一格；吃子時要隔著剛好一枚棋子（明子暗子都算）跳吃，距離不限，任何大小的敵方明子都能吃。炮不能直接吃相鄰的子。
-- 不能吃暗子。
-- **勝負**：吃光對方所有棋子，或輪到對方時對方沒有任何合法動作，就獲勝。
-- **和局**：連續 50 步都沒有翻棋也沒有吃子。
+Columns are `a`–`h` and rows are `1`–`4`; the move log on the right uses these coordinates.
 
-### 電腦對手
+## Rules
 
-電腦只往前看一步：會優先吃價值高的子，並避開走完馬上被吃的位置。考慮翻棋時，它只根據還沒翻開的棋子估算機率，**不會偷看暗子**。目前棋力大約是新手程度。
+This extension uses the common Taiwanese ruleset:
 
-## 偽裝小技巧
+- 4×8 board, 16 pieces per side, all face down and shuffled at the start.
+- On your turn, either **flip one face-down piece** or **move one of your revealed pieces**.
+- Every piece moves one square up, down, left or right.
+- Higher rank captures lower rank, and equal ranks can capture each other.
+- Exceptions: **a Soldier can capture the General**, and **the General cannot capture a Soldier**.
+- **Cannons** also move one square, but capture only by jumping over exactly one piece (face up or face down) in a straight line, at any distance. A cannon can capture any revealed enemy piece regardless of rank, but never an adjacent one.
+- Face-down pieces can't be captured.
+- **Winning**: capture all of your opponent's pieces, or leave them with no legal action on their turn.
+- **Draw**: 50 consecutive moves without a flip or capture.
 
-- 面板分頁名稱是「工作日誌」，想換名字可以改 `package.json` 的 `contributes.viewsContainers.panel[0].title`。
-- 可以把「工作日誌」分頁拖到終端機旁邊，或拖進終端機同一個面板群組。
-- 提示字元會依作業系統顯示成 `PS C:\你的專案>` 或 `user@host:~/project$`，路徑取自目前開啟的工作區。
+### CPU opponent
 
-## 開發
+The CPU looks one move ahead: it prefers capturing valuable pieces and avoids squares where it would be captured right away. When it considers flipping, it estimates odds only from the pieces that are still hidden. **It never peeks at face-down pieces.** It currently plays at roughly beginner level.
+
+## Staying under the radar
+
+- The panel tab is called "工作日誌" (work log). To rename it, change `contributes.viewsContainers.panel[0].title` in `package.json`.
+- You can drag the tab next to Terminal, or into the same panel group as the terminal.
+- The fake prompt matches your OS: `PS C:\your-project>` on Windows, `user@host:~/project$` elsewhere, using the path of the workspace you have open.
+
+## Development
 
 ```text
-src/extension.js      擴充套件進入點：註冊面板與指令、產生 webview HTML
-media/banqi-core.js   規則引擎與電腦 AI（純邏輯，webview 與 Node 測試共用）
-media/main.js         webview 介面：繪製棋盤、處理點擊、對局紀錄、偽裝畫面
-media/style.css       終端機風格樣式（使用 VSCode 終端機的配色變數）
-test/core.test.js     規則引擎單元測試（node:test）
+src/extension.js      Extension entry: registers the panel and commands, builds the webview HTML
+media/banqi-core.js   Rules engine and CPU (pure logic, shared by the webview and Node tests)
+media/main.js         Webview UI: board rendering, clicks, move log, fake screen
+media/style.css       Terminal styling (uses VSCode's terminal color variables)
+test/core.test.js     Rules engine unit tests (node:test)
 ```
 
-這個專案沒有建置步驟，也沒有任何相依套件，原始碼就是直接載入的 JavaScript。
+There's no build step and no dependencies: the source is plain JavaScript loaded as-is.
 
-- **執行測試**：`npm test`
-- **偵錯**：用 VSCode 開啟本資料夾，按 `F5` 啟動 Extension Development Host。
-- **打包**：`npm run package`
+- **Run tests**: `npm test`
+- **Debug**: open this folder in VSCode and press `F5` to launch an Extension Development Host.
+- **Package**: `npm run package`
 
-## 已知限制
+## Known limitations
 
-- 目前只支援一種規則（台灣常見玩法）：沒有連吃，車不能直衝。
-- 沒有悔棋。
-- 電腦對手只看一步，沒有難度選項。
+- Only one ruleset (the common Taiwanese one): no chain captures, and chariots can't slide.
+- No undo.
+- The CPU only looks one move ahead, and there's no difficulty setting.
+- The in-game interface is Traditional Chinese only.
 
-## 授權
+## License
 
 [MIT](LICENSE)
