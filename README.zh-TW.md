@@ -36,7 +36,7 @@ code --install-extension vscode-banqi-0.1.1.vsix
 需要 Node.js 20 以上。
 
 ```bash
-git clone <本專案網址>
+git clone https://github.com/Igouist/vscode-banqi.git
 cd vscode-banqi
 npm run package
 code --install-extension vscode-banqi-0.1.1.vsix
