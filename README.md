@@ -131,7 +131,7 @@ The CPU scores every legal action and plays the best one. When it considers flip
 | 普通 Normal | Looks one move ahead: grabs valuable pieces, runs from threats, avoids squares where it would be captured right away. |
 | 困難 Hard | Looks three moves ahead (its move, your best reply, its follow-up), so it sees recaptures and simple traps, and in the endgame it closes in on your pieces and cuts off their escape squares. |
 
-Hard takes tens of milliseconds per move on average (about 0.2 s at worst), well inside the CPU's short "thinking" pause.
+Hard takes tens of milliseconds per move on average (about 0.3 s at worst), well inside the CPU's short "thinking" pause.
 
 ## Staying under the radar
 
