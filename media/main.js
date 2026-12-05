@@ -14,7 +14,8 @@
   // ---------------------------------------------------------------- state
 
   const saved = vscode.getState() || {};
-  const settings = Object.assign({ mode: 'cpu', first: 'human', glyph: 'han' }, saved.settings);
+  const settings = Object.assign({ mode: 'cpu', first: 'human', glyph: 'han', difficulty: 'normal' }, saved.settings);
+  const DIFFICULTY_LABEL = { easy: '簡單', normal: '普通', hard: '困難' };
   let game = saved.game || null;
   let humanSeat = saved.humanSeat ?? 0;
   let log = saved.log || [];
@@ -64,7 +65,13 @@
     humanSeat = settings.mode === 'cpu' && settings.first === 'cpu' ? 1 : 0;
     selected = null;
     log = [];
-    addLog('info', '新局：' + (settings.mode === 'cpu' ? `對電腦，${seatLabel(0)}先手` : '雙人對戰，玩家一先手'));
+    addLog(
+      'info',
+      '新局：' +
+        (settings.mode === 'cpu'
+          ? `對電腦（${DIFFICULTY_LABEL[settings.difficulty]}），${seatLabel(0)}先手`
+          : '雙人對戰，玩家一先手')
+    );
     afterAction();
   }
 
@@ -94,7 +101,7 @@
     if (isCpuTurn()) {
       const delay = CPU_DELAY[0] + Math.random() * (CPU_DELAY[1] - CPU_DELAY[0]);
       cpuTimer = setTimeout(() => {
-        const a = B.chooseAction(game);
+        const a = B.chooseAction(game, Math.random, settings.difficulty);
         if (a) play(a);
       }, delay);
     }
@@ -154,6 +161,14 @@
       case 'first':
         settings.first = settings.first === 'human' ? 'cpu' : 'human';
         return newGame();
+      case 'difficulty': {
+        // takes effect from the cpu's next move; no restart needed
+        const levels = B.DIFFICULTIES;
+        settings.difficulty = levels[(levels.indexOf(settings.difficulty) + 1) % levels.length];
+        addLog('info', `難度改為 ${DIFFICULTY_LABEL[settings.difficulty]}`);
+        persist();
+        return render();
+      }
       case 'glyph':
         settings.glyph = settings.glyph === 'han' ? 'ascii' : 'han';
         persist();
@@ -261,6 +276,7 @@
       `<span class="cmd" data-cmd="new">[新局]</span> ` +
       `<span class="cmd" data-cmd="mode">[模式:${cpu ? '對電腦' : '雙人'}]</span> ` +
       (cpu ? `<span class="cmd" data-cmd="first">[先手:${settings.first === 'human' ? '你' : '電腦'}]</span> ` : '') +
+      (cpu ? `<span class="cmd" data-cmd="difficulty">[難度:${DIFFICULTY_LABEL[settings.difficulty]}]</span> ` : '') +
       `<span class="cmd" data-cmd="glyph">[棋子:${settings.glyph === 'han' ? '中文' : '字母'}]</span> ` +
       `<span class="cmd" data-cmd="hide">[隱藏:esc]</span>` +
       `</div>`

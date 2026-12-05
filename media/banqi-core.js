@@ -155,6 +155,11 @@
   /** Returns a new state. Throws on illegal action. */
   function apply(state, action) {
     if (!isLegal(state, action)) throw new Error('Illegal action: ' + JSON.stringify(action));
+    return applyRaw(state, action);
+  }
+
+  /** apply() without the legality check, for the CPU search which only generates legal actions. */
+  function applyRaw(state, action) {
     const s = clone(state);
     const player = s.turn;
     s.moveNo++;
@@ -224,19 +229,117 @@
     return total;
   }
 
+  /**
+   * CPU difficulty profiles.
+   * danger/attack: weight of the biggest piece the opponent / we could capture next turn.
+   * noise: random jitter added to every score. blunder: chance of playing a random legal action.
+   * depth 2 also considers the opponent's best reply before scoring.
+   */
+  const LEVELS = {
+    easy: { depth: 1, danger: 0.3, attack: 0.1, noise: 4, blunder: 0.3 },
+    normal: { depth: 1, danger: 0.9, attack: 0.25, noise: 0.8, blunder: 0 },
+    hard: { depth: 3, danger: 0.9, attack: 0.25, noise: 0.3, blunder: 0 },
+  };
+
+  function terminalScore(s, me) {
+    if (s.winner === 'draw') return 0;
+    return s.colors[s.winner] === me ? 10000 : -10000;
+  }
+
   /** Score a position from `me`'s point of view, with the opponent to move. */
-  function evaluate(s, me) {
-    if (s.winner !== null) {
-      if (s.winner === 'draw') return 0;
-      return s.colors[s.winner] === me ? 10000 : -10000;
-    }
+  function evaluate(s, me, level = LEVELS.normal) {
+    if (s.winner !== null) return terminalScore(s, me);
     const opp = other(me);
     return (
       material(s, me) -
       material(s, opp) -
-      0.9 * maxThreat(s.board, opp, me) +
-      0.25 * maxThreat(s.board, me, opp)
+      level.danger * maxThreat(s.board, opp, me) +
+      level.attack * maxThreat(s.board, me, opp)
     );
+  }
+
+  /**
+   * Pressure `hunter` puts on `prey`, rewarding closing in and cornering instead of shuffling in the endgame.
+   * For each revealed prey piece that some non-cannon hunter piece outranks:
+   *   value / distance² of the nearest such hunter, plus value / 8 for each escape square it has lost
+   *   (an escape square is an empty neighbor not adjacent to such a hunter).
+   */
+  function pressure(board, hunter, prey) {
+    let total = 0;
+    board.forEach((t, ti) => {
+      if (!t || !t.up || t.color !== prey) return;
+      const hunters = [];
+      board.forEach((a, ai) => {
+        if (a && a.up && a.color === hunter && a.type !== 'C' && canBeat(a.type, t.type)) hunters.push(ai);
+      });
+      if (hunters.length === 0) return;
+      const dist = (x, y) => Math.abs(rowOf(x) - rowOf(y)) + Math.abs(colOf(x) - colOf(y));
+      let nearest = Infinity;
+      for (const h of hunters) nearest = Math.min(nearest, dist(h, ti));
+      let exits = 0;
+      for (const [dr, dc] of DIRS) {
+        const n = neighbor(ti, dr, dc);
+        if (n !== -1 && !board[n] && !hunters.some((h) => dist(h, n) === 1)) exits++;
+      }
+      total += VALUE[t.type] / (nearest * nearest) + (VALUE[t.type] * (4 - exits)) / 8;
+    });
+    return total;
+  }
+
+  /** Score a position from `me`'s point of view, with `me` to move (our threats are real, theirs can be dodged). */
+  function evaluateOnMove(s, me) {
+    if (s.winner !== null) return terminalScore(s, me);
+    const opp = other(me);
+    return (
+      material(s, me) -
+      material(s, opp) +
+      0.5 * maxThreat(s.board, me, opp) -
+      0.4 * maxThreat(s.board, opp, me) +
+      0.2 * (pressure(s.board, me, opp) - pressure(s.board, opp, me))
+    );
+  }
+
+  /**
+   * Value for `me` of position s1 (opponent to move), assuming the opponent picks the reply that is worst for us.
+   * Opponent flips are not expanded into every possible piece; flipping is treated as a quiet "pass".
+   */
+  function replyValue(s1, me, depth) {
+    if (s1.winner !== null) return terminalScore(s1, me);
+    const leaf = depth >= 3 ? (s) => followUpValue(s, me) : (s) => evaluateOnMove(s, me);
+    let worst = Infinity;
+    forEachMoveOrPass(s1, (s2) => {
+      worst = Math.min(worst, leaf(s2));
+    });
+    return worst;
+  }
+
+  /** Value for `me` of position s2 (`me` to move), taking our best follow-up move. */
+  function followUpValue(s2, me) {
+    if (s2.winner !== null) return terminalScore(s2, me);
+    const opp = other(me);
+    let best = -Infinity;
+    forEachMoveOrPass(s2, (s3) => {
+      const v = evaluate(s3, me) + 0.2 * (pressure(s3.board, me, opp) - pressure(s3.board, opp, me));
+      best = Math.max(best, v);
+    });
+    return best;
+  }
+
+  /**
+   * Calls fn with the position after each move of the side to move, plus one "pass" position
+   * standing in for all of its flips (hidden pieces are not expanded inside the search).
+   */
+  function forEachMoveOrPass(s, fn) {
+    const color = s.colors[s.turn];
+    let canFlip = false;
+    s.board.forEach((p, i) => {
+      if (!p) return;
+      if (!p.up) canFlip = true;
+      else if (p.color === color) {
+        for (const to of destinations(s.board, i)) fn(applyRaw(s, { kind: 'move', from: i, to }));
+      }
+    });
+    if (canFlip) fn({ ...s, turn: 1 - s.turn });
   }
 
   /** Distribution of identities among still-hidden pieces (what anyone could deduce). */
@@ -252,15 +355,17 @@
   }
 
   /**
-   * Pick an action for the side to move. Captures/moves are scored one ply ahead;
-   * flips are scored as the expectation over the hidden pool, so the CPU never peeks.
+   * Pick an action for the side to move at the given difficulty ('easy' | 'normal' | 'hard').
+   * Flips are scored as the expectation over the hidden pool, so the CPU never peeks.
    */
-  function chooseAction(state, rng = Math.random) {
+  function chooseAction(state, rng = Math.random, difficulty = 'normal') {
+    const level = LEVELS[difficulty] || LEVELS.normal;
     const actions = legalActions(state);
     if (actions.length === 0) return null;
     const me = state.colors[state.turn];
-    if (!me) return actions[Math.floor(rng() * actions.length)];
+    if (!me || rng() < level.blunder) return actions[Math.floor(rng() * actions.length)];
 
+    const score = level.depth >= 2 ? (s) => replyValue(s, me, level.depth) : (s) => evaluate(s, me, level);
     const pool = hiddenPool(state);
     let hiddenTotal = 0;
     for (const n of pool.values()) hiddenTotal += n;
@@ -268,23 +373,24 @@
     let best = null;
     let bestScore = -Infinity;
     for (const a of actions) {
-      let score;
+      let value;
       if (a.kind === 'flip') {
-        score = 0;
+        value = 0;
         for (const [key, n] of pool) {
           const s = clone(state);
           s.board[a.at] = { color: key[0], type: key[1], up: true };
           s.turn = 1 - s.turn;
-          score += (n / hiddenTotal) * evaluate(s, me);
+          s.noProgress = 0;
+          value += (n / hiddenTotal) * score(s);
         }
-        score += 1.5; // mild preference for developing over shuffling
+        value += 1.5; // mild preference for developing over shuffling
       } else {
-        score = evaluate(apply(state, a), me);
-        if (!state.board[a.to]) score -= 0.5; // discourage aimless walking
+        value = score(applyRaw(state, a));
+        if (!state.board[a.to]) value -= 0.5; // discourage aimless walking
       }
-      score += rng() * 0.8; // break ties, vary play
-      if (score > bestScore) {
-        bestScore = score;
+      value += rng() * level.noise; // break ties, vary play
+      if (value > bestScore) {
+        bestScore = value;
         best = a;
       }
     }
@@ -314,6 +420,7 @@
     isLegal,
     apply,
     chooseAction,
+    DIFFICULTIES: Object.keys(LEVELS),
     canBeat,
     pieceName,
     squareName,

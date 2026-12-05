@@ -141,6 +141,49 @@ test('cpu does not hang a piece to a soldier when it can avoid it', () => {
   assert.ok(!B.destinations(s2.board, soldierAt).includes(kingAt));
 });
 
+for (const level of ['normal', 'hard']) {
+  test(`${level} cpu takes a free capture and steps out of danger`, () => {
+    const free = stateWith({ 0: P('R', 'r'), 1: P('A', 'r'), 2: P('K', 'b'), 20: P('P', 'r', false) }, { turn: 1 });
+    assert.deepEqual(B.chooseAction(free, seeded(1), level), { kind: 'move', from: 2, to: 1 });
+
+    const threatened = stateWith({ 1: P('P', 'r'), 9: P('K', 'b'), 30: P('R', 'r') }, { turn: 1 });
+    const s2 = B.apply(threatened, B.chooseAction(threatened, seeded(3), level));
+    const kingAt = s2.board.findIndex((p) => p && p.type === 'K');
+    const soldierAt = s2.board.findIndex((p) => p && p.type === 'P');
+    assert.ok(!B.destinations(s2.board, soldierAt).includes(kingAt));
+  });
+}
+
+test('easy cpu sometimes plays a random action', () => {
+  // first rng draw below the blunder rate -> random pick; free capture is available but not guaranteed
+  const s = stateWith({ 0: P('R', 'r'), 1: P('A', 'r'), 2: P('K', 'b'), 20: P('P', 'r', false) }, { turn: 1 });
+  const draws = [0.1, 0.99];
+  const a = B.chooseAction(s, () => draws.shift(), 'easy');
+  assert.ok(B.isLegal(s, a));
+  assert.notDeepEqual(a, { kind: 'move', from: 2, to: 1 });
+});
+
+test('unknown difficulty falls back to normal', () => {
+  const s = stateWith({ 0: P('R', 'r'), 1: P('A', 'r'), 2: P('K', 'b'), 20: P('P', 'r', false) }, { turn: 1 });
+  assert.deepEqual(B.chooseAction(s, seeded(1), 'nope'), { kind: 'move', from: 2, to: 1 });
+  assert.deepEqual(B.DIFFICULTIES, ['easy', 'normal', 'hard']);
+});
+
+test('hard cpu finishes games and stays fast', () => {
+  for (let g = 0; g < 3; g++) {
+    const rng = seeded(g + 40);
+    let s = B.newGame(rng);
+    let slowest = 0;
+    while (s.winner === null) {
+      const t = Date.now();
+      const a = B.chooseAction(s, rng, s.turn === 0 ? 'hard' : 'easy');
+      slowest = Math.max(slowest, Date.now() - t);
+      s = B.apply(s, a);
+    }
+    assert.ok(slowest < 1000, `slowest move took ${slowest}ms`);
+  }
+});
+
 test('cpu plays full games to completion without errors', () => {
   for (let g = 0; g < 20; g++) {
     const rng = seeded(g + 7);

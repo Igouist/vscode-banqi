@@ -15,7 +15,7 @@ Banqi is a Chinese / Taiwanese game played with xiangqi (Chinese chess) pieces o
 - **Lives in the bottom panel**: sits in the same row as Terminal and Output, never takes space from your editor.
 - **Looks like a terminal**: uses your own terminal font, font size and color theme, with a fake shell prompt at the top.
 - **Mouse only**: click a face-down piece to flip it; click your piece, then a destination, to move or capture.
-- **Vs CPU or local 2-player**: play against the computer, or take turns with a friend on the same machine.
+- **Vs CPU or local 2-player**: play against the computer at three difficulty levels, or take turns with a friend on the same machine.
 - **Boss key**: press `Esc` to switch to a fake `npm run build` output screen. Double-click or press `Esc` again to come back.
 - **Traditional Chinese UI**: red pieces 帥仕相俥傌炮兵, black pieces 將士象車馬包卒. You can also switch pieces to Latin letters for an even lower profile.
 - **Keeps your game**: switch to another panel tab and come back, and the game is still there.
@@ -32,7 +32,7 @@ Banqi is a Chinese / Taiwanese game played with xiangqi (Chinese chess) pieces o
 Or from the command line:
 
 ```bash
-code --install-extension vscode-banqi-0.1.1.vsix
+code --install-extension vscode-banqi-0.2.0.vsix
 ```
 
 ### From source
@@ -43,7 +43,7 @@ Requires Node.js 20 or later.
 git clone https://github.com/Igouist/vscode-banqi.git
 cd vscode-banqi
 npm run package
-code --install-extension vscode-banqi-0.1.1.vsix
+code --install-extension vscode-banqi-0.2.0.vsix
 ```
 
 `npm run package` fetches [`@vscode/vsce`](https://github.com/microsoft/vscode-vsce) through `npx`, so there's no need to run `npm install` first.
@@ -72,6 +72,7 @@ After installing, a new tab named **工作日誌** ("work log") appears in the b
 | `[新局]` | New game |
 | `[模式:對電腦]` / `[模式:雙人]` | Mode: vs CPU / local 2-player (starts a new game) |
 | `[先手:你]` / `[先手:電腦]` | Who moves first vs the CPU: you / CPU (starts a new game) |
+| `[難度:簡單]` / `[難度:普通]` / `[難度:困難]` | CPU difficulty: easy / normal / hard (applies from the CPU's next move, no restart) |
 | `[棋子:中文]` / `[棋子:字母]` | Piece labels: Chinese characters / letters |
 | `[隱藏:esc]` | Hide behind the fake screen |
 
@@ -122,7 +123,15 @@ This extension uses the common Taiwanese ruleset:
 
 ### CPU opponent
 
-The CPU looks one move ahead: it prefers capturing valuable pieces and avoids squares where it would be captured right away. When it considers flipping, it estimates odds only from the pieces that are still hidden. **It never peeks at face-down pieces.** It currently plays at roughly beginner level.
+The CPU scores every legal action and plays the best one. When it considers flipping, it estimates odds only from the pieces that are still hidden. **It never peeks at face-down pieces, at any level.**
+
+| Level | How it thinks |
+| --- | --- |
+| 簡單 Easy | Like Normal, but about 30% of the time it plays a random move, and it cares less about leaving pieces hanging. |
+| 普通 Normal | Looks one move ahead: grabs valuable pieces, runs from threats, avoids squares where it would be captured right away. |
+| 困難 Hard | Looks three moves ahead (its move, your best reply, its follow-up), so it sees recaptures and simple traps, and in the endgame it closes in on your pieces and cuts off their escape squares. |
+
+Hard takes tens of milliseconds per move on average (about 0.2 s at worst), well inside the CPU's short "thinking" pause.
 
 ## Staying under the radar
 
@@ -150,7 +159,7 @@ There's no build step and no dependencies: the source is plain JavaScript loaded
 
 - Only one ruleset (the common Taiwanese one): no chain captures, and chariots can't slide.
 - No undo.
-- The CPU only looks one move ahead, and there's no difficulty setting.
+- Even on Hard, the CPU only looks three moves ahead and doesn't expand face-down pieces inside its search, so it can't plan long traps.
 - The in-game interface is Traditional Chinese only.
 
 ## License

@@ -2,7 +2,7 @@
   "name": "vscode-banqi",
   "displayName": "暗棋 Banqi（終端機風格）",
   "description": "Play Banqi (Chinese Dark Chess) in the bottom panel, disguised as terminal output. 在下方面板下暗棋，畫面偽裝成終端機輸出。",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "publisher": "igouist",
   "license": "MIT",
   "icon": "media/icon.png",
