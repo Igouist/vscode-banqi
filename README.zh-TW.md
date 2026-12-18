@@ -38,7 +38,7 @@ code --install-extension igouist.vscode-banqi
 或用命令列：
 
 ```bash
-code --install-extension vscode-banqi-0.2.0.vsix
+code --install-extension vscode-banqi-0.2.1.vsix
 ```
 
 ### 從原始碼打包
@@ -49,20 +49,22 @@ code --install-extension vscode-banqi-0.2.0.vsix
 git clone https://github.com/Igouist/vscode-banqi.git
 cd vscode-banqi
 npm run package
-code --install-extension vscode-banqi-0.2.0.vsix
+code --install-extension vscode-banqi-0.2.1.vsix
 ```
 
 `npm run package` 會用 `npx` 下載 [`@vscode/vsce`](https://github.com/microsoft/vscode-vsce) 打包，不需要先 `npm install`。
 
 ## 開始下棋
 
-裝好後，下方面板會多一個 **工作日誌** 分頁，點進去就能開始。也可以在命令選擇區執行：
+裝好後，下方面板會多一個 **工作日誌** 分頁，點進去就能開始。也可以在命令選擇區輸入「暗棋」執行：
 
 | 指令 | 作用 |
 | --- | --- |
 | `暗棋：開啟棋盤` | 打開並切換到棋盤 |
 | `暗棋：新局` | 重新開一局 |
 | `暗棋：切換偽裝畫面` | 切換假的 build 輸出畫面 |
+
+分頁名稱和命令會跟著 VSCode 的介面語言切換：介面是英文時，分頁叫 **Task Log**，命令是 `Banqi: Open Board`、`Banqi: New Game`、`Banqi: Toggle Disguise Screen`。棋盤裡的文字一律是中文。
 
 ### 操作
 
@@ -119,7 +121,7 @@ code --install-extension vscode-banqi-0.2.0.vsix
 
 ## 偽裝小技巧
 
-- 面板分頁名稱是「工作日誌」，想換名字可以改 `package.json` 的 `contributes.viewsContainers.panel[0].title`。
+- 面板分頁名稱是「工作日誌」（英文介面是「Task Log」），想換名字可以改 `package.nls.zh-tw.json`（中文）或 `package.nls.json`（英文）裡的 `banqi.panel.title`。
 - 可以把「工作日誌」分頁拖到終端機旁邊，或拖進終端機同一個面板群組。
 - 提示字元會依作業系統顯示成 `PS C:\你的專案>` 或 `user@host:~/project$`，路徑取自目前開啟的工作區。
 
@@ -131,6 +133,7 @@ media/banqi-core.js   規則引擎與電腦 AI（純邏輯，webview 與 Node �
 media/main.js         webview 介面：繪製棋盤、處理點擊、對局紀錄、偽裝畫面
 media/style.css       終端機風格樣式（使用 VSCode 終端機的配色變數）
 test/core.test.js     規則引擎單元測試（node:test）
+package.nls*.json     面板與命令名稱的英文（預設）和正體中文版本
 ```
 
 這個專案沒有建置步驟，也沒有任何相依套件，原始碼就是直接載入的 JavaScript。

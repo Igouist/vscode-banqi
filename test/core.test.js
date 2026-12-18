@@ -184,6 +184,21 @@ test('hard cpu finishes games and stays fast', () => {
   }
 });
 
+test('every %placeholder% in package.json is translated in every language file', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const root = path.join(__dirname, '..');
+  const used = [...fs.readFileSync(path.join(root, 'package.json'), 'utf8').matchAll(/"%([^%"]+)%"/g)].map((m) => m[1]);
+  assert.ok(used.length > 0);
+  const files = fs.readdirSync(root).filter((f) => /^package\.nls(\.[\w-]+)?\.json$/.test(f));
+  assert.deepEqual(files.sort(), ['package.nls.json', 'package.nls.zh-tw.json']);
+  for (const f of files) {
+    const strings = JSON.parse(fs.readFileSync(path.join(root, f), 'utf8'));
+    for (const key of used) assert.ok(strings[key], `${f} is missing ${key}`);
+    assert.deepEqual(Object.keys(strings).sort(), [...new Set(used)].sort(), `${f} has unused keys`);
+  }
+});
+
 test('cpu plays full games to completion without errors', () => {
   for (let g = 0; g < 20; g++) {
     const rng = seeded(g + 7);

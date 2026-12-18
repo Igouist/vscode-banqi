@@ -20,7 +20,7 @@ Banqi is a Chinese / Taiwanese game played with xiangqi (Chinese chess) pieces o
 - **Traditional Chinese UI**: red pieces 帥仕相俥傌炮兵, black pieces 將士象車馬包卒. You can also switch pieces to Latin letters for an even lower profile.
 - **Keeps your game**: switch to another panel tab and come back, and the game is still there.
 
-> The in-game interface is in Traditional Chinese. The tables below translate every label you'll see.
+> The panel tab and commands follow your VSCode display language (English or Traditional Chinese). The board itself is in Traditional Chinese; the tables below translate every label you'll see.
 
 ## Install
 
@@ -42,7 +42,7 @@ code --install-extension igouist.vscode-banqi
 Or from the command line:
 
 ```bash
-code --install-extension vscode-banqi-0.2.0.vsix
+code --install-extension vscode-banqi-0.2.1.vsix
 ```
 
 ### From source
@@ -53,20 +53,20 @@ Requires Node.js 20 or later.
 git clone https://github.com/Igouist/vscode-banqi.git
 cd vscode-banqi
 npm run package
-code --install-extension vscode-banqi-0.2.0.vsix
+code --install-extension vscode-banqi-0.2.1.vsix
 ```
 
 `npm run package` fetches [`@vscode/vsce`](https://github.com/microsoft/vscode-vsce) through `npx`, so there's no need to run `npm install` first.
 
 ## Playing
 
-After installing, a new tab named **工作日誌** ("work log") appears in the bottom panel. Click it to start. You can also use the Command Palette:
+After installing, a new tab named **Task Log** appears in the bottom panel (**工作日誌** if VSCode is set to Traditional Chinese). Click it to start. You can also type `banqi` in the Command Palette:
 
-| Command | What it does |
-| --- | --- |
-| `暗棋：開啟棋盤` | Open and focus the board |
-| `暗棋：新局` | Start a new game |
-| `暗棋：切換偽裝畫面` | Toggle the fake build-output screen |
+| Command | In Traditional Chinese | What it does |
+| --- | --- | --- |
+| `Banqi: Open Board` | `暗棋：開啟棋盤` | Open and focus the board |
+| `Banqi: New Game` | `暗棋：新局` | Start a new game |
+| `Banqi: Toggle Disguise Screen` | `暗棋：切換偽裝畫面` | Toggle the fake build-output screen |
 
 ### Controls
 
@@ -145,7 +145,7 @@ Hard takes tens of milliseconds per move on average (about 0.3 s at worst), well
 
 ## Staying under the radar
 
-- The panel tab is called "工作日誌" (work log). To rename it, change `contributes.viewsContainers.panel[0].title` in `package.json`.
+- The panel tab is called "Task Log" ("工作日誌" in Traditional Chinese). To rename it, change `banqi.panel.title` in `package.nls.json` (English) or `package.nls.zh-tw.json` (Traditional Chinese).
 - You can drag the tab next to Terminal, or into the same panel group as the terminal.
 - The fake prompt matches your OS: `PS C:\your-project>` on Windows, `user@host:~/project$` elsewhere, using the path of the workspace you have open.
 
@@ -157,6 +157,7 @@ media/banqi-core.js   Rules engine and CPU (pure logic, shared by the webview an
 media/main.js         Webview UI: board rendering, clicks, move log, fake screen
 media/style.css       Terminal styling (uses VSCode's terminal color variables)
 test/core.test.js     Rules engine unit tests (node:test)
+package.nls*.json     Panel and command titles in English (default) and Traditional Chinese
 ```
 
 There's no build step and no dependencies: the source is plain JavaScript loaded as-is.
@@ -170,7 +171,7 @@ There's no build step and no dependencies: the source is plain JavaScript loaded
 - Only one ruleset (the common Taiwanese one): no chain captures, and chariots can't slide.
 - No undo.
 - Even on Hard, the CPU only looks three moves ahead and doesn't expand face-down pieces inside its search, so it can't plan long traps.
-- The in-game interface is Traditional Chinese only.
+- The board, status line and move log are Traditional Chinese only (the panel tab and commands are translated).
 
 ## License
 
