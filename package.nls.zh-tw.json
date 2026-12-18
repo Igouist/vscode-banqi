@@ -2,5 +2,10 @@
   "banqi.panel.title": "工作日誌",
   "banqi.command.open": "暗棋：開啟棋盤",
   "banqi.command.newGame": "暗棋：新局",
-  "banqi.command.toggleHide": "暗棋：切換偽裝畫面"
+  "banqi.command.toggleHide": "暗棋：切換偽裝畫面",
+  "banqi.config.title": "暗棋",
+  "banqi.config.language": "棋盤、狀態列和對局紀錄使用的語言。",
+  "banqi.config.language.auto": "跟著 VSCode 的介面語言（任何中文介面都顯示正體中文，其他語言顯示英文）。",
+  "banqi.config.language.en": "英文",
+  "banqi.config.language.zh-tw": "正體中文"
 }

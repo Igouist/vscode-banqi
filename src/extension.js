@@ -42,13 +42,21 @@ class BanqiViewProvider {
   <link rel="stylesheet" href="${uri('style.css')}">
   <style>:root { ${fontVars} }</style>
 </head>
-<body data-prompt="${escapeAttr(fakePrompt())}">
+<body data-prompt="${escapeAttr(fakePrompt())}" data-lang="${uiLanguage()}">
   <div id="app"></div>
   <script nonce="${nonce}" src="${uri('banqi-core.js')}"></script>
+  <script nonce="${nonce}" src="${uri('i18n.js')}"></script>
   <script nonce="${nonce}" src="${uri('main.js')}"></script>
 </body>
 </html>`;
   }
+}
+
+/** Board UI language: the banqi.language setting, or VSCode's display language when it is 'auto'. */
+function uiLanguage() {
+  const setting = vscode.workspace.getConfiguration('banqi').get('language', 'auto');
+  if (setting === 'en' || setting === 'zh-tw') return setting;
+  return vscode.env.language.toLowerCase().startsWith('zh') ? 'zh-tw' : 'en';
 }
 
 /** A shell prompt that looks like the user's own terminal. */
@@ -82,7 +90,10 @@ function activate(context) {
       await vscode.commands.executeCommand(`${VIEW_ID}.focus`);
       provider.post({ type: 'newGame' });
     }),
-    vscode.commands.registerCommand('banqi.toggleHide', () => provider.post({ type: 'toggleHide' }))
+    vscode.commands.registerCommand('banqi.toggleHide', () => provider.post({ type: 'toggleHide' })),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('banqi.language')) provider.post({ type: 'setLang', lang: uiLanguage() });
+    })
   );
 }
 

@@ -1,4 +1,4 @@
-/* global Banqi, acquireVsCodeApi */
+/* global Banqi, BanqiI18n, acquireVsCodeApi */
 (function () {
   'use strict';
 
@@ -15,13 +15,13 @@
 
   const saved = vscode.getState() || {};
   const settings = Object.assign({ mode: 'cpu', first: 'human', glyph: 'han', difficulty: 'normal' }, saved.settings);
-  const DIFFICULTY_LABEL = { easy: '簡單', normal: '普通', hard: '困難' };
   let game = saved.game || null;
   let humanSeat = saved.humanSeat ?? 0;
   let log = saved.log || [];
   let selected = null;
   let hidden = false; // "boss key" fake screen
   let cpuTimer = null;
+  let t = BanqiI18n.translator(document.body.dataset.lang);
 
   function persist() {
     vscode.setState({ settings, game, humanSeat, log });
@@ -31,25 +31,28 @@
     return settings.mode === 'cpu' && game.winner === null && game.turn !== humanSeat;
   }
 
-  const END_REASON = {
-    'captured-all': '吃光對方棋子',
-    'no-moves': '對方無棋可走',
-    'no-progress': `連續 ${B.NO_PROGRESS_LIMIT} 步未翻棋或吃子`,
-  };
-
   function seatLabel(seat) {
-    if (settings.mode === 'cpu') return seat === humanSeat ? '你' : '電腦';
-    return seat === 0 ? '玩家一' : '玩家二';
+    if (settings.mode === 'cpu') return t(seat === humanSeat ? 'seat.you' : 'seat.cpu');
+    return t(seat === 0 ? 'seat.p1' : 'seat.p2');
   }
 
   function colorLabel(c) {
-    return c === 'r' ? '紅方' : '黑方';
+    return t('color.' + c);
+  }
+
+  function reasonText(reason) {
+    return t('end.' + reason, { limit: B.NO_PROGRESS_LIMIT });
+  }
+
+  function winText(seat) {
+    if (settings.mode === 'cpu') return t(seat === humanSeat ? 'win.you' : 'win.cpu');
+    return t('win.seat', { who: seatLabel(seat) });
   }
 
   /** Terminal display width: CJK / full-width characters take two columns. */
   function textWidth(s) {
     let w = 0;
-    for (const ch of s) w += /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/.test(ch) ? 2 : 1;
+    for (const ch of s) w += /[ᄀ-ᅟ⺀-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]/.test(ch) ? 2 : 1;
     return w;
   }
 
@@ -65,13 +68,8 @@
     humanSeat = settings.mode === 'cpu' && settings.first === 'cpu' ? 1 : 0;
     selected = null;
     log = [];
-    addLog(
-      'info',
-      '新局：' +
-        (settings.mode === 'cpu'
-          ? `對電腦（${DIFFICULTY_LABEL[settings.difficulty]}），${seatLabel(0)}先手`
-          : '雙人對戰，玩家一先手')
-    );
+    if (settings.mode === 'cpu') addLog('info', null, 'log.newGameCpu', { difficulty: { d: settings.difficulty }, first: { s: 0 } });
+    else addLog('info', null, 'log.newGamePvp');
     afterAction();
   }
 
@@ -80,19 +78,15 @@
     selected = null;
     describe(game.last);
     if (game.winner !== null) {
-      if (game.winner === 'draw') addLog('warn', `和局（${END_REASON[game.endReason]}）`);
-      else addLog(winnerIsGood() ? 'ok' : 'err', `${winText()}（${END_REASON[game.endReason]}）`);
+      const reason = { r: game.endReason };
+      if (game.winner === 'draw') addLog('warn', null, 'log.draw', { reason });
+      else addLog(winnerIsGood() ? 'ok' : 'err', null, 'log.win', { winner: { w: game.winner }, reason });
     }
     afterAction();
   }
 
   function winnerIsGood() {
     return settings.mode !== 'cpu' || game.winner === humanSeat;
-  }
-
-  function winText() {
-    if (settings.mode === 'cpu') return game.winner === humanSeat ? '你贏了' : '電腦獲勝';
-    return seatLabel(game.winner) + '獲勝';
   }
 
   function afterAction() {
@@ -108,24 +102,49 @@
   }
 
   function describe(last) {
-    const who = seatLabel(last.player);
-    const name = glyph(last.piece);
+    const piece = { p: last.piece };
     if (last.kind === 'flip') {
-      let msg = `翻 ${B.squareName(last.at)} 得 ${name}`;
-      if (game.moveNo === 1) msg += `　（${who}執${colorLabel(last.piece.color)}）`;
-      addLog('dim', msg, who);
-    } else if (last.captured) {
-      addLog('cap', `${name} ${B.squareName(last.from)} 吃 ${B.squareName(last.to)} ${glyph(last.captured)}`, who);
+      const at = B.squareName(last.at);
+      if (game.moveNo === 1) {
+        addLog('dim', last.player, 'log.flipColor', { at, piece, who: { s: last.player }, color: { c: last.piece.color } });
+      } else {
+        addLog('dim', last.player, 'log.flip', { at, piece });
+      }
     } else {
-      addLog('dim', `${name} ${B.squareName(last.from)} → ${B.squareName(last.to)}`, who);
+      const from = B.squareName(last.from);
+      const to = B.squareName(last.to);
+      if (last.captured) addLog('cap', last.player, 'log.capture', { piece, from, to, target: { p: last.captured } });
+      else addLog('dim', last.player, 'log.move', { piece, from, to });
     }
   }
 
-  function addLog(level, text, who) {
-    const t = new Date();
-    const ts = [t.getHours(), t.getMinutes(), t.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':');
-    log.push({ ts, level, text, who: who || '' });
+  /**
+   * Log entries are stored as events and turned into text when rendered, so switching the language
+   * (or the piece glyphs) also rewrites earlier lines. Object params are resolved at render time:
+   * { p: piece } { c: color } { s: seat } { d: difficulty } { r: end reason } { w: winning seat }.
+   */
+  function addLog(level, seat, key, params = {}) {
+    const d = new Date();
+    const ts = [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':');
+    log.push({ ts, level, seat, key, params });
     if (log.length > MAX_LOG) log.splice(0, log.length - MAX_LOG);
+  }
+
+  function resolveParam(v) {
+    if (v === null || typeof v !== 'object') return v;
+    if ('p' in v) return glyph(v.p);
+    if ('c' in v) return colorLabel(v.c);
+    if ('s' in v) return seatLabel(v.s);
+    if ('d' in v) return t('difficulty.' + v.d);
+    if ('r' in v) return reasonText(v.r);
+    if ('w' in v) return winText(v.w);
+    return '';
+  }
+
+  function logText(entry) {
+    const params = {};
+    for (const [k, v] of Object.entries(entry.params || {})) params[k] = resolveParam(v);
+    return t(entry.key, params);
   }
 
   // ---------------------------------------------------------------- input
@@ -165,7 +184,7 @@
         // takes effect from the cpu's next move; no restart needed
         const levels = B.DIFFICULTIES;
         settings.difficulty = levels[(levels.indexOf(settings.difficulty) + 1) % levels.length];
-        addLog('info', `難度改為 ${DIFFICULTY_LABEL[settings.difficulty]}`);
+        addLog('info', null, 'log.difficulty', { difficulty: { d: settings.difficulty } });
         persist();
         return render();
       }
@@ -198,6 +217,10 @@
     const msg = e.data || {};
     if (msg.type === 'newGame') newGame();
     if (msg.type === 'toggleHide') setHidden(!hidden);
+    if (msg.type === 'setLang') {
+      t = BanqiI18n.translator(msg.lang);
+      render();
+    }
   });
 
   // ---------------------------------------------------------------- render
@@ -249,48 +272,59 @@
     return html;
   }
 
+  function colored(c, text) {
+    return `<span class="${c === 'r' ? 'red' : 'black'}">${esc(text)}</span>`;
+  }
+
   function renderStatus() {
     const cpu = settings.mode === 'cpu';
     let line;
     if (game.winner === 'draw') {
-      line = `<span class="warn">和局（${END_REASON[game.endReason]}），程序結束</span>`;
+      line = `<span class="warn">${esc(t('status.draw', { reason: reasonText(game.endReason) }))}</span>`;
     } else if (game.winner !== null) {
       const good = winnerIsGood();
-      line = `<span class="${good ? 'ok' : 'err'}">${winText()}（${END_REASON[game.endReason]}），程序結束，代碼 ${good ? 0 : 1}</span>`;
+      const text = t('status.win', { winner: winText(game.winner), reason: reasonText(game.endReason), code: good ? 0 : 1 });
+      line = `<span class="${good ? 'ok' : 'err'}">${esc(text)}</span>`;
     } else {
       const c = game.colors[game.turn];
-      const who = seatLabel(game.turn);
-      const side = c ? `<span class="${c === 'r' ? 'red' : 'black'}">${colorLabel(c)}</span>` : '顏色未定';
-      line = isCpuTurn() ? `電腦（${side}）思考中 <span class="spin"></span>` : `輪到${who}（${side}）`;
+      const side = c ? colored(c, colorLabel(c)) : esc(t('status.noColor'));
+      line = isCpuTurn()
+        ? t('status.thinking', { side }) + '<span class="spin"></span>'
+        : t('status.waiting', { who: esc(seatLabel(game.turn)), side });
     }
-    const caps = ['r', 'b']
-      .map((c) => {
-        const list = game.captured[c].map((t) => glyph({ type: t, color: c })).join(' ');
-        return `<span class="${c === 'r' ? 'red' : 'black'}">${colorLabel(c)}</span>[${list}]`;
-      })
+    const captured = ['r', 'b']
+      .map((c) => colored(c, colorLabel(c)) + `[${esc(game.captured[c].map((type) => glyph({ type, color: c })).join(' '))}]`)
       .join(' ');
+    const counters = t('status.counters', { move: game.moveNo, idle: game.noProgress, limit: B.NO_PROGRESS_LIMIT, captured });
+    const button = (cmd, label, value) =>
+      `<span class="cmd" data-cmd="${cmd}">[${esc(t(label))}${value === undefined ? '' : ':' + esc(value)}]</span> `;
     return (
       `<div class="line">&gt; ${line}</div>` +
-      `<div class="line dim">  第 ${game.moveNo} 手 | 無進展 ${game.noProgress}/${B.NO_PROGRESS_LIMIT} | 被吃 ${caps}</div>` +
+      `<div class="line dim">  ${counters}</div>` +
       `<div class="line cmds">` +
-      `<span class="cmd" data-cmd="new">[新局]</span> ` +
-      `<span class="cmd" data-cmd="mode">[模式:${cpu ? '對電腦' : '雙人'}]</span> ` +
-      (cpu ? `<span class="cmd" data-cmd="first">[先手:${settings.first === 'human' ? '你' : '電腦'}]</span> ` : '') +
-      (cpu ? `<span class="cmd" data-cmd="difficulty">[難度:${DIFFICULTY_LABEL[settings.difficulty]}]</span> ` : '') +
-      `<span class="cmd" data-cmd="glyph">[棋子:${settings.glyph === 'han' ? '中文' : '字母'}]</span> ` +
-      `<span class="cmd" data-cmd="hide">[隱藏:esc]</span>` +
+      button('new', 'cmd.new') +
+      button('mode', 'cmd.mode', t(cpu ? 'mode.cpu' : 'mode.pvp')) +
+      (cpu ? button('first', 'cmd.first', t(settings.first === 'human' ? 'seat.you' : 'seat.cpu')) : '') +
+      (cpu ? button('difficulty', 'cmd.difficulty', t('difficulty.' + settings.difficulty)) : '') +
+      button('glyph', 'cmd.glyph', t(settings.glyph === 'han' ? 'glyph.han' : 'glyph.ascii')) +
+      button('hide', 'cmd.hide', 'esc') +
       `</div>`
     );
   }
 
   function renderLog() {
+    const seatKeys = ['seat.you', 'seat.cpu', 'seat.p1', 'seat.p2', 'seat.sys'];
+    const width = Math.max(...seatKeys.map((k) => textWidth(t(k))));
     return log
-      .map(
-        (l) =>
+      .map((l) => {
+        // entries saved by versions before 0.3.0 hold finished text
+        const who = l.key ? (l.seat === null || l.seat === undefined ? t('seat.sys') : seatLabel(l.seat)) : l.who || t('seat.sys');
+        const text = l.key ? logText(l) : l.text;
+        return (
           `<div class="line ${l.level}"><span class="dim">${l.ts}</span> ` +
-          `<span class="who">[${esc(padWidth(l.who || '系統', 6))}]</span> ` +
-          `${esc(l.text)}</div>`
-      )
+          `<span class="who">[${esc(padWidth(who, width))}]</span> ${esc(text)}</div>`
+        );
+      })
       .join('');
   }
 

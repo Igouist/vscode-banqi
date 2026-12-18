@@ -4,7 +4,7 @@
 
 Play **Banqi** (暗棋, also known as **Chinese Dark Chess** or Half Chess) in the VSCode bottom panel, right next to your terminal. It looks exactly like ordinary terminal output, so anyone walking past will think you're just running `npm run dev`.
 
-![Playing Banqi in the VSCode bottom panel](docs/screenshot.png)
+![Playing Banqi in the VSCode bottom panel](docs/screenshot-en.png)
 
 ## What is Banqi?
 
@@ -17,10 +17,8 @@ Banqi is a Chinese / Taiwanese game played with xiangqi (Chinese chess) pieces o
 - **Mouse only**: click a face-down piece to flip it; click your piece, then a destination, to move or capture.
 - **Vs CPU or local 2-player**: play against the computer at three difficulty levels, or take turns with a friend on the same machine.
 - **Boss key**: press `Esc` to switch to a fake `npm run build` output screen. Double-click or press `Esc` again to come back.
-- **Traditional Chinese UI**: red pieces 帥仕相俥傌炮兵, black pieces 將士象車馬包卒. You can also switch pieces to Latin letters for an even lower profile.
+- **English or Traditional Chinese**: the whole interface follows your VSCode display language. Pieces keep their traditional characters (red 帥仕相俥傌炮兵, black 將士象車馬包卒), or switch them to Latin letters for an even lower profile.
 - **Keeps your game**: switch to another panel tab and come back, and the game is still there.
-
-> The panel tab and commands follow your VSCode display language (English or Traditional Chinese). The board itself is in Traditional Chinese; the tables below translate every label you'll see.
 
 ## Install
 
@@ -42,7 +40,7 @@ code --install-extension igouist.vscode-banqi
 Or from the command line:
 
 ```bash
-code --install-extension vscode-banqi-0.2.1.vsix
+code --install-extension vscode-banqi-0.3.0.vsix
 ```
 
 ### From source
@@ -53,7 +51,7 @@ Requires Node.js 20 or later.
 git clone https://github.com/Igouist/vscode-banqi.git
 cd vscode-banqi
 npm run package
-code --install-extension vscode-banqi-0.2.1.vsix
+code --install-extension vscode-banqi-0.3.0.vsix
 ```
 
 `npm run package` fetches [`@vscode/vsce`](https://github.com/microsoft/vscode-vsce) through `npx`, so there's no need to run `npm install` first.
@@ -79,27 +77,26 @@ After installing, a new tab named **Task Log** appears in the bottom panel (**�
 
 | Button | Meaning |
 | --- | --- |
-| `[新局]` | New game |
-| `[模式:對電腦]` / `[模式:雙人]` | Mode: vs CPU / local 2-player (starts a new game) |
-| `[先手:你]` / `[先手:電腦]` | Who moves first vs the CPU: you / CPU (starts a new game) |
-| `[難度:簡單]` / `[難度:普通]` / `[難度:困難]` | CPU difficulty: easy / normal / hard (applies from the CPU's next move, no restart) |
-| `[棋子:中文]` / `[棋子:字母]` | Piece labels: Chinese characters / letters |
-| `[隱藏:esc]` | Hide behind the fake screen |
+| `[new]` | New game |
+| `[mode:cpu]` / `[mode:2p]` | Vs CPU / local 2-player (starts a new game) |
+| `[first:you]` / `[first:cpu]` | Who moves first vs the CPU (starts a new game) |
+| `[level:easy]` / `[level:normal]` / `[level:hard]` | CPU difficulty (applies from the CPU's next move, no restart) |
+| `[pieces:hanzi]` / `[pieces:abc]` | Show pieces as Chinese characters or letters |
+| `[hide:esc]` | Hide behind the fake screen |
 
 ### Status line and move log
 
 | Text | Meaning |
 | --- | --- |
-| `輪到你（紅方）` | Your turn (red) |
-| `電腦（黑方）思考中` | CPU (black) is thinking |
-| `第 N 手` | Move number |
-| `無進展 N/50` | Moves since the last flip or capture (50 is a draw) |
-| `被吃 紅方[…] 黑方[…]` | Captured pieces of each side |
-| `翻 c2 得 炮` | Flipped c2, revealing a cannon |
-| `俥 c4 吃 b4 包` | Chariot on c4 captures the cannon on b4 |
-| `卒 b2 → b3` | Soldier moves from b2 to b3 |
-| `你` / `電腦` / `系統` | You / CPU / system |
-| `你贏了` / `電腦獲勝` / `和局` | You win / CPU wins / Draw |
+| `idle N/50` | Moves since the last flip or capture (50 is a draw) |
+| `captured red[…] black[…]` | Pieces each side has lost |
+| `flip c2 -> 炮` | Flipped c2, revealing a cannon |
+| `俥 c4 x b4  takes 包` | Chariot on c4 captures the cannon on b4 |
+| `卒 b2 - b3` | Soldier moves from b2 to b3 |
+
+### Language
+
+The board, status line and move log follow your VSCode display language: Traditional Chinese for any Chinese display language, English otherwise. To pick one yourself, set **Banqi › Language** (`banqi.language`) in Settings to `auto`, `en` or `zh-tw`; an open board switches right away, including earlier log lines.
 
 ### Pieces
 
@@ -155,9 +152,10 @@ Hard takes tens of milliseconds per move on average (about 0.3 s at worst), well
 src/extension.js      Extension entry: registers the panel and commands, builds the webview HTML
 media/banqi-core.js   Rules engine and CPU (pure logic, shared by the webview and Node tests)
 media/main.js         Webview UI: board rendering, clicks, move log, fake screen
+media/i18n.js         Board UI strings in English and Traditional Chinese
 media/style.css       Terminal styling (uses VSCode's terminal color variables)
 test/core.test.js     Rules engine unit tests (node:test)
-package.nls*.json     Panel and command titles in English (default) and Traditional Chinese
+package.nls*.json     Panel, command and setting titles in English (default) and Traditional Chinese
 ```
 
 There's no build step and no dependencies: the source is plain JavaScript loaded as-is.
@@ -171,7 +169,6 @@ There's no build step and no dependencies: the source is plain JavaScript loaded
 - Only one ruleset (the common Taiwanese one): no chain captures, and chariots can't slide.
 - No undo.
 - Even on Hard, the CPU only looks three moves ahead and doesn't expand face-down pieces inside its search, so it can't plan long traps.
-- The board, status line and move log are Traditional Chinese only (the panel tab and commands are translated).
 
 ## License
 

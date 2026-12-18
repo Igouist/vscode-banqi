@@ -15,7 +15,7 @@
 - **全部用滑鼠下**：點暗子翻棋，點自己的棋子再點目的地就移動或吃子。
 - **對電腦或雙人**：可以對電腦下（三種難度），也可以兩個人在同一台電腦輪流下。
 - **一鍵偽裝**：按 `Esc` 切到假的 `npm run build` 輸出畫面，雙擊或再按一次 `Esc` 回到棋局。
-- **正體中文介面**：紅方「帥仕相俥傌炮兵」，黑方「將士象車馬包卒」；也可以改用英文字母顯示棋子，更不顯眼。
+- **正體中文或英文**：整個介面跟著 VSCode 的介面語言切換。棋子維持「帥仕相俥傌炮兵」「將士象車馬包卒」，也可以改用英文字母顯示，更不顯眼。
 - **切走也不會中斷**：切到別的面板分頁再回來，棋局都還在。
 
 ## 安裝
@@ -38,7 +38,7 @@ code --install-extension igouist.vscode-banqi
 或用命令列：
 
 ```bash
-code --install-extension vscode-banqi-0.2.1.vsix
+code --install-extension vscode-banqi-0.3.0.vsix
 ```
 
 ### 從原始碼打包
@@ -49,7 +49,7 @@ code --install-extension vscode-banqi-0.2.1.vsix
 git clone https://github.com/Igouist/vscode-banqi.git
 cd vscode-banqi
 npm run package
-code --install-extension vscode-banqi-0.2.1.vsix
+code --install-extension vscode-banqi-0.3.0.vsix
 ```
 
 `npm run package` 會用 `npx` 下載 [`@vscode/vsce`](https://github.com/microsoft/vscode-vsce) 打包，不需要先 `npm install`。
@@ -64,7 +64,7 @@ code --install-extension vscode-banqi-0.2.1.vsix
 | `暗棋：新局` | 重新開一局 |
 | `暗棋：切換偽裝畫面` | 切換假的 build 輸出畫面 |
 
-分頁名稱和命令會跟著 VSCode 的介面語言切換：介面是英文時，分頁叫 **Task Log**，命令是 `Banqi: Open Board`、`Banqi: New Game`、`Banqi: Toggle Disguise Screen`。棋盤裡的文字一律是中文。
+分頁名稱、命令和棋盤上的文字都會跟著 VSCode 的介面語言切換：介面是任何一種中文就顯示正體中文，其他語言顯示英文（分頁叫 **Task Log**，命令是 `Banqi: Open Board` 等）。想自己指定，可以在設定裡把 **暗棋 › Language**（`banqi.language`）改成 `auto`、`en` 或 `zh-tw`，開著的棋盤會立刻切換，連之前的對局紀錄也會跟著換。
 
 ### 操作
 
@@ -131,9 +131,10 @@ code --install-extension vscode-banqi-0.2.1.vsix
 src/extension.js      擴充套件進入點：註冊面板與指令、產生 webview HTML
 media/banqi-core.js   規則引擎與電腦 AI（純邏輯，webview 與 Node 測試共用）
 media/main.js         webview 介面：繪製棋盤、處理點擊、對局紀錄、偽裝畫面
+media/i18n.js         棋盤介面的英文與正體中文文字
 media/style.css       終端機風格樣式（使用 VSCode 終端機的配色變數）
 test/core.test.js     規則引擎單元測試（node:test）
-package.nls*.json     面板與命令名稱的英文（預設）和正體中文版本
+package.nls*.json     面板、命令與設定名稱的英文（預設）和正體中文版本
 ```
 
 這個專案沒有建置步驟，也沒有任何相依套件，原始碼就是直接載入的 JavaScript。

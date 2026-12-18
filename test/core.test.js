@@ -199,6 +199,29 @@ test('every %placeholder% in package.json is translated in every language file',
   }
 });
 
+test('board UI strings: every language has the same keys and placeholders', () => {
+  const I18n = require('../media/i18n.js');
+  assert.deepEqual(I18n.LANGUAGES, ['en', 'zh-tw']);
+  const placeholders = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+  const en = I18n.STRINGS.en;
+  for (const lang of I18n.LANGUAGES) {
+    const table = I18n.STRINGS[lang];
+    assert.deepEqual(Object.keys(table).sort(), Object.keys(en).sort(), `${lang} keys differ from en`);
+    for (const key of Object.keys(en)) {
+      assert.ok(table[key].trim(), `${lang} ${key} is empty`);
+      assert.deepEqual(placeholders(table[key]), placeholders(en[key]), `${lang} ${key} placeholders differ`);
+    }
+  }
+});
+
+test('board UI translator fills placeholders and falls back to English', () => {
+  const I18n = require('../media/i18n.js');
+  assert.equal(I18n.translator('zh-tw')('status.waiting', { who: '你', side: '紅方' }), '輪到你（紅方）');
+  assert.equal(I18n.translator('en')('status.waiting', { who: 'you', side: 'red' }), 'waiting for you (red)');
+  assert.equal(I18n.translator('fr')('cmd.new'), 'new');
+  assert.equal(I18n.format('{a} {b}', { a: 1 }), '1 {b}');
+});
+
 test('cpu plays full games to completion without errors', () => {
   for (let g = 0; g < 20; g++) {
     const rng = seeded(g + 7);

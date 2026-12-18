@@ -2,5 +2,10 @@
   "banqi.panel.title": "Task Log",
   "banqi.command.open": "Banqi: Open Board",
   "banqi.command.newGame": "Banqi: New Game",
-  "banqi.command.toggleHide": "Banqi: Toggle Disguise Screen"
+  "banqi.command.toggleHide": "Banqi: Toggle Disguise Screen",
+  "banqi.config.title": "Banqi",
+  "banqi.config.language": "Language of the board, status line and move log.",
+  "banqi.config.language.auto": "Follow the VSCode display language (Chinese for any Chinese display language, English otherwise).",
+  "banqi.config.language.en": "English",
+  "banqi.config.language.zh-tw": "Traditional Chinese"
 }
