@@ -1,6 +1,6 @@
 # Banqi (Chinese Dark Chess) for VSCode · Terminal Style
 
-**English** | [正體中文](README.zh-TW.md)
+**English** | [正體中文](README.zh-TW.md) · [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=igouist.vscode-banqi)
 
 Play **Banqi** (暗棋, also known as **Chinese Dark Chess** or Half Chess) in the VSCode bottom panel, right next to your terminal. It looks exactly like ordinary terminal output, so anyone walking past will think you're just running `npm run dev`.
 
@@ -24,9 +24,19 @@ Banqi is a Chinese / Taiwanese game played with xiangqi (Chinese chess) pieces o
 
 ## Install
 
+### From the VS Code Marketplace (recommended)
+
+Install it from the [Marketplace page](https://marketplace.visualstudio.com/items?itemName=igouist.vscode-banqi), or search for **Banqi** in the VSCode Extensions view (`Ctrl+Shift+X`).
+
+Or from the command line:
+
+```bash
+code --install-extension igouist.vscode-banqi
+```
+
 ### From a release
 
-1. Download the latest `vscode-banqi-x.y.z.vsix` from this repository's Releases page.
+1. Download the latest `vscode-banqi-x.y.z.vsix` from the [Releases page](https://github.com/Igouist/vscode-banqi/releases).
 2. In VSCode, open the Command Palette (`Ctrl+Shift+P`), run **Extensions: Install from VSIX...**, and pick the file.
 
 Or from the command line:

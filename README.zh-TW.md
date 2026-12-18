@@ -1,6 +1,6 @@
 # 暗棋 Banqi（Chinese Dark Chess）· VSCode 終端機風格
 
-[English](README.md) | **正體中文**
+[English](README.md) | **正體中文** · [VS Code 市集](https://marketplace.visualstudio.com/items?itemName=igouist.vscode-banqi)
 
 在 VSCode 下方面板（就是終端機那一格）下暗棋。畫面長得跟一般的終端機輸出一樣，路過的人只會以為你在跑 `npm run dev`。
 
@@ -20,9 +20,19 @@
 
 ## 安裝
 
+### 從 VS Code 市集安裝（建議）
+
+到[市集頁面](https://marketplace.visualstudio.com/items?itemName=igouist.vscode-banqi)按安裝，或在 VSCode 的擴充功能面板（`Ctrl+Shift+X`）搜尋 **Banqi** 或「暗棋」。
+
+或用命令列：
+
+```bash
+code --install-extension igouist.vscode-banqi
+```
+
 ### 從 Release 安裝
 
-1. 到本專案的 Releases 頁面下載最新的 `vscode-banqi-x.y.z.vsix`。
+1. 到本專案的 [Releases 頁面](https://github.com/Igouist/vscode-banqi/releases)下載最新的 `vscode-banqi-x.y.z.vsix`。
 2. 在 VSCode 開啟命令選擇區（`Ctrl+Shift+P`），執行 **Extensions: Install from VSIX...**，選剛剛下載的檔案。
 
 或用命令列：
